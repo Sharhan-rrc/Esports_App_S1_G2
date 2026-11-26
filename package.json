@@ -18,7 +18,8 @@
     "db:down": "docker compose down",
     "db:studio": "npm run db:studio -w @esports/backend",
     "db:local": "node scripts/postgres-local.mjs",
-    "db:local:stop": "node scripts/postgres-local.mjs stop"
+    "db:local:stop": "node scripts/postgres-local.mjs stop",
+    "vercel-build": "npm run db:generate -w @esports/backend && npm run build"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

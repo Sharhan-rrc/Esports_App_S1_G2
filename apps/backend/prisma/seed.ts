@@ -19,6 +19,6 @@ try {
         await tx.personalStat.create({ data: { gameId: game.id, profileKey: "demo-rudra", hoursPlayed: stat.hoursPlayed, highestScore: stat.highestScore, rank: stat.rank } });
       }
       await resetSequences(tx);
-    });
+    }, { timeout: 30000 });
   }
 } finally { await prisma.$disconnect(); }

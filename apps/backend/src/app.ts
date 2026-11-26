@@ -10,7 +10,9 @@ const app = express();
 const origins = (process.env.FRONTEND_URL || "http://localhost:5173").split(",").map(value => value.trim());
 app.use((req, res, next) => {
   const origin = req.get("Origin");
-  if (origin && !origins.includes(origin)) { res.status(403).json({ message: "Origin is not allowed." }); return; }
+  let sameOrigin = false;
+  try { sameOrigin = !!origin && new URL(origin).host === req.get("host"); } catch { /* Malformed origins are rejected below. */ }
+  if (origin && !sameOrigin && !origins.includes(origin)) { res.status(403).json({ message: "Origin is not allowed." }); return; }
   next();
 });
 app.use(cors({ origin: origins, methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }));

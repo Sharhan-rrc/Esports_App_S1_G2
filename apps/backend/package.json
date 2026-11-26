@@ -9,7 +9,8 @@
     "db:setup": "tsx prisma/prepare.ts && prisma generate && prisma migrate deploy && prisma db seed",
     "db:migrate": "tsx prisma/prepare.ts && prisma migrate dev",
     "test": "tsx --test tests/*.test.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

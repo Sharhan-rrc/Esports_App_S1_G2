@@ -52,3 +52,18 @@ Run database setup and keep PostgreSQL running before testing. API tests create 
 Dashboard streams and Profile personal stats now use the same PostgreSQL database as Leaderboard. Admin manages the shared catalogue and streams; foreign keys prevent deleting referenced games. Profile uses a fixed demo-rudra profile key, not authentication. Its personal highest score is independent of a competitive Leaderboard score. Favourites remain session data. Demo login is not authentication.
 
 Reference: instructor's [front-and-backend branch](https://github.com/ScottWachal/Monster-React-Prisma/tree/front-and-backend), which uses PostgreSQL and Docker Compose. This project retains Prisma 6 rather than requiring a Prisma 7 upgrade.
+## Vercel deployment
+
+vercel.json serves apps/frontend/dist and routes /api requests to api/index.ts,
+which exports the existing Express app. npm run vercel-build generates Prisma
+Client before compiling. The production frontend uses same-origin API requests;
+the local VITE_API_BASE_URL setting still supports a separate local API.
+
+Set an encrypted DATABASE_URL on the Vercel project to a hosted PostgreSQL
+instance. Never put it in a VITE variable. Cloud database migrations and initial
+seeding are separate administrative steps; the build does not reset or seed data.
+Use a direct database connection for migrations and a pooled URL for runtime.
+
+The dedicated hosted demo database is the esports-sprint4 Neon free-plan project.
+The native local database and Docker volume remain separate from it. Deleting a
+Git branch does not remove its components or merge newer code into main.
