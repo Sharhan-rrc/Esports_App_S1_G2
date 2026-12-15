@@ -13,6 +13,7 @@ model Game {
   scores Score[]
   streams Stream[]
   personalStats PersonalStat[]
+  favourites UserGame[]
 }
 model Player {
   id Int @id @default(autoincrement())
@@ -25,6 +26,9 @@ model Score {
   gameId Int
   playerId Int
   score Float
+  ownerId Int?
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  @@index([ownerId])
   game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
   player Player @relation(fields: [playerId], references: [id], onDelete: NoAction)
   @@unique([gameId, playerId])
@@ -40,10 +44,30 @@ model Stream {
 model PersonalStat {
   id Int @id @default(autoincrement())
   gameId Int
-  profileKey String
+  profileKey String?
+  userId Int?
+  user User? @relation(fields: [userId], references: [id], onDelete: NoAction)
+  @@unique([userId, gameId])
   hoursPlayed Float
   highestScore Float
   rank String
   game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
   @@unique([profileKey, gameId])
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  clerkId String @unique
+  scores Score[]
+  personalStats PersonalStat[]
+  favourites UserGame[]
+}
+
+model UserGame {
+  id Int @id @default(autoincrement())
+  userId Int
+  gameId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
+  @@unique([userId, gameId])
 }

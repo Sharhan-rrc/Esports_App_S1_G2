@@ -11,7 +11,7 @@ test("persistent score CRUD, validation, conflicts and CORS", async () => {
   async function address() { if (!server.listening) await once(server, "listening"); const value = server.address(); if (!value || typeof value === "string") throw Error(); return "http://127.0.0.1:" + value.port; }
   let base = await address();
   async function call(path: string, method = "GET", body?: unknown, headers: Record<string,string> = {}) {
-    return fetch(base + "/api/v1" + path, { method, headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return fetch(base + "/api/v1" + path, { method, headers: { Authorization: "Bearer " + process.env.TEST_SESSION_TOKEN, ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   }
   let gameId: number | undefined;
   let scoreId: number | undefined;

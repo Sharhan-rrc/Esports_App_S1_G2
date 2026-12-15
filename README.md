@@ -2,7 +2,9 @@
 
 Node 22+, Prisma 6, Express, React and PostgreSQL. The Leaderboard theme and frontend architecture are unchanged.
 
-## Start locally (Windows PostgreSQL installed)
+## Local Setup
+
+### Start locally (Windows PostgreSQL installed)
 
 From the repository root, run `npm install`. Copy `apps/backend/.env.example` to `apps/backend/.env` and `apps/frontend/.env.example` to `apps/frontend/.env` only if those files do not exist.
 
@@ -47,9 +49,22 @@ npm run build
 npm run lint
 npm test
 ```
-Run database setup and keep PostgreSQL running before testing. API tests create unique records and clean them up; they check CRUD, validation, conflicts and persistence using another connection and an API restart. Manually add/edit a score, refresh, then delete and refresh again.
+Set TEST_DATABASE_URL to a separate database with a name ending in _test (different from DATABASE_URL). Create it first using PostgreSQL/pgAdmin. The backend test runner applies migrations and seeds that test database, then verifies signed sessions using temporary signing keys. Run database setup and keep PostgreSQL running before testing. API tests create unique records and clean them up; they check CRUD, validation, conflicts and persistence using another connection and an API restart. Manually add/edit a score, refresh, then delete and refresh again.
 
-Dashboard streams and Profile personal stats now use the same PostgreSQL database as Leaderboard. Admin manages the shared catalogue and streams; foreign keys prevent deleting referenced games. Profile uses a fixed demo-rudra profile key, not authentication. Its personal highest score is independent of a competitive Leaderboard score. Favourites remain session data. Demo login is not authentication.
+### Clerk environment
+Use the existing **E-Sports App** development instance in Clerk, not the Pixell River Labs app. In apps/frontend/.env set VITE_CLERK_PUBLISHABLE_KEY and VITE_API_BASE_URL=http://localhost:3000. In apps/backend/.env set CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, DATABASE_URL, PORT=3000 and FRONTEND_URL=http://localhost:5173. Copy values from Clerk > API keys; the two publishable keys must match. Keep all .env files private and restart both apps after changing them.
+
+Guests can browse Dashboard streams and all rankings. Clerk provides email registration/sign-in and UserButton sign-out. POST/PUT/DELETE scores and GET /api/v1/scores/mine require a verified session token. A token travels from useLeaderboard through the service/repository as a Bearer header. The backend maps Clerk's verified userId to User.clerkId, then filters Score.ownerId by User.id. Body-supplied ownership is rejected. Only the owner may update/delete a score. Existing seed scores stay unowned and read-only; migration never assigns demo records to the first person who signs in.
+
+The shared request adapter also supplies the active token to Profile and administrative requests. Repository caches clear when the account changes; responses from the previous session are discarded. Personal stats use PersonalStat.userId -> User.id. Dashboard favourites use UserGame.userId -> User.id and UserGame.gameId -> Game.id. Apply the corresponding feature frontend folder after Shared. Legacy demo stats keep a null userId and are not returned as private user data. Stream/catalogue writes require a signed admin claim (sessionClaims.metadata.role = admin); regular accounts cannot change them. The old demo Admin navigation is removed. No admin claim is granted by the UI.
+
+Migrations are incremental: application User table, nullable Score.ownerId FK, PersonalStat.userId FK, then the UserGame join table. User.id is the application PK; clerkId is the unique external authentication ID. Score also retains Game/Player FKs and the existing unique game/player rule. Passwords are managed only by Clerk.
+
+### Manual feature check
+Browse rankings signed out: no add/edit/delete controls. Sign in and add a score with a unique player name and a whole number above 500. Select Show only my scores; edit, refresh, and verify the score remains saved. Sign out and use a second account: the first account's entries remain public but read-only. The second account's My scores list must be empty until it adds its own entry. A revoked/expired session must not be able to write. Demo records are always read-only.
+
+### Hosting
+For deployment also set VITE_CLERK_PUBLISHABLE_KEY, CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY on Vercel, using the same Clerk instance. FRONTEND_URL must list the exact deployed frontend origins separated by commas. Apply the committed migrations to the intended hosted database before deploying the new code. Never use the test database URL for a deployment. Local changes do not update Vercel automatically until pushed/deployed.
 
 Reference: instructor's [front-and-backend branch](https://github.com/ScottWachal/Monster-React-Prisma/tree/front-and-backend), which uses PostgreSQL and Docker Compose. This project retains Prisma 6 rather than requiring a Prisma 7 upgrade.
 ## Vercel deployment
@@ -67,3 +82,5 @@ Use a direct database connection for migrations and a pooled URL for runtime.
 The dedicated hosted demo database is the esports-sprint4 Neon free-plan project.
 The native local database and Docker volume remain separate from it. Deleting a
 Git branch does not remove its components or merge newer code into main.
+
+Profile now creates its repository/service for the current Clerk session and returns private, no-store API responses. Profile ownership uses the shared application User FK; the verified Clerk identity is never accepted from request bodies.

@@ -27,8 +27,6 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     "Watch live esports streams",
   ];
 
-  // Sprint 2: mock login now opens a game-picker popup before handing off
-  // the selection to the shared `interestedGames` state in App.
   const [showGamePopup, setShowGamePopup] = useState(false);
   const [selectedGames, setSelectedGames] = useState<string[]>([]);
 
@@ -46,7 +44,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     <section className="login">
       <h1 className="login__title">
         <Trophy className="login__title-icon" aria-hidden="true" />
-        Esports Hub Login
+        Welcome to Esports Hub
       </h1>
       <form
         className="login__form"
@@ -55,24 +53,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           setShowGamePopup(true);
         }}
       >
-        <label className="login__label">
-          Email
-          <input
-            type="email"
-            className="login__input"
-            placeholder="you@example.com"
-          />
-        </label>
-        <label className="login__label">
-          Password
-          <input
-            type="password"
-            className="login__input"
-            placeholder="••••••••"
-          />
-        </label>
         <button type="submit" className="login__button">
-          Log In
+          Choose favorite games
         </button>
       </form>
 
@@ -120,7 +102,6 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               type="button"
               className="login__button login__popup-continue"
               onClick={handleContinue}
-              disabled={selectedGames.length === 0}
             >
               Continue to Dashboard
             </button>
