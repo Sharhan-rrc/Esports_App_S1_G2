@@ -36,7 +36,7 @@ export default function LeaderboardScoreForm({ editingEntry, onCancel, onSaved }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const saved = await (editingEntry ? updateScore(editingEntry.id, form) : addScore(form));
+    const saved = await (editingEntry ? updateScore(editingEntry.id, {...form, game: form.game || games[0] || ""}) : addScore({...form, game: form.game || games[0] || ""}));
     if (saved) {
       setForm((current) => ({ ...current, name: "", score: "" }));
       onSaved(editingEntry ? "Score updated. Rankings have been recalculated." : "Score added. Rankings have been updated.");
@@ -56,7 +56,7 @@ export default function LeaderboardScoreForm({ editingEntry, onCancel, onSaved }
       </div>
       <fieldset className="leaderboard__form-fields" disabled={loading || saving || !loaded}>
         <label>Select game
-          <select value={form.game} onChange={(event) => change("game", event.target.value)} required>
+          <select value={form.game || games[0] || ""} onChange={(event) => change("game", event.target.value)} required>
             {games.map((game) => <option key={game} value={game}>{game}</option>)}
           </select>
         </label>

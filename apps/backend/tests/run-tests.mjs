@@ -1,4 +1,6 @@
 import "dotenv/config";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import { generateKeyPairSync, sign } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
@@ -31,6 +33,6 @@ function run(args) {
  const result = spawnSync(process.execPath, args, { stdio: "inherit", env: process.env });
  if (result.status !== 0) process.exit(result.status ?? 1);
 }
-run(["node_modules/prisma/build/index.js", "migrate", "deploy"]);
+run([require.resolve("prisma/build/index.js"), "migrate", "deploy"]);
 run(["--import", "tsx", "prisma/seed.ts"]);
 run(["--import", "tsx", "--test", "tests/scores.test.ts", "tests/streams.test.ts", "tests/personal-stats.test.ts", "tests/auth.test.ts"]);
