@@ -1,5 +1,5 @@
 import { gameRepository } from "../repositories/gameRepository.ts";
-import { leaderboardRepository } from "../repositories/leaderboardRepository.ts";
+import { leaderboardRepository, fetchMyScores } from "../repositories/leaderboardRepository.ts";
 import type { LeaderboardRepository } from "../repositories/leaderboardRepository.ts";
 import type { GameLeaderboard, LeaderboardDraft, LeaderboardEntry, LeaderboardInput } from "../types/leaderboard.ts";
 
@@ -45,6 +45,7 @@ export function createLeaderboardService(
       if ("load" in repository) await Promise.all([gameRepository.load(), repository.load(force)]);
     },
     getGames,
+    getMyScores: fetchMyScores,
     // Stable data-access adapters let hooks subscribe without importing a repository.
     subscribe(listener: () => void) {
       const stopScores = repository.subscribe(listener);
@@ -53,9 +54,9 @@ export function createLeaderboardService(
     },
     getSnapshot,
     getEntry: repository.getById,
-    addScore: (input: LeaderboardInput) => repository.create(validate(input)),
-    updateScore: (id: number, input: LeaderboardInput) => repository.update(id, validate(input, id)),
-    deleteScore: (id: number) => repository.delete(id),
+    addScore: (input: LeaderboardInput, token?: string | null) => repository.create(validate(input), token),
+    updateScore: (id: number, input: LeaderboardInput, token?: string | null) => repository.update(id, validate(input, id), token),
+    deleteScore: (id: number, token?: string | null) => repository.delete(id, token),
 
     /** Competition ranking: equal scores share positions (1, 1, 3).
      * Search is applied AFTER ranking, so finding a player never changes their rank.

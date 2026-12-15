@@ -306,3 +306,11 @@
     border-right-color: var(--border);
   }
 }
+
+.app-sidebar > div:last-child:not(.app-brand) { display: grid; gap: .65rem; margin-top: 1rem; }
+.app-sidebar button:not(.app-nav__button), .leaderboard__add-score > button {
+  border: 1px solid #a68b42; border-radius: .5rem; background: #22242a;
+  color: #e8ce7b; padding: .65rem .85rem; font: inherit; cursor: pointer;
+}
+.app-sidebar button:not(.app-nav__button):hover, .leaderboard__add-score > button:hover { background: #383321; }
+.app-sidebar button:focus-visible, .leaderboard button:focus-visible { outline: 2px solid #e8ce7b; outline-offset: 3px; }

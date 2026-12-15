@@ -32,18 +32,21 @@ export function createLeaderboardRepository(seed: readonly LeaderboardEntry[] = 
     /** Stable immutable snapshot until a CRUD operation publishes a new one. */
     getAll: () => entries,
     getById: (id: number) => entries.find((entry) => entry.id === id),
-    create(draft: LeaderboardDraft) {
+    create(draft: LeaderboardDraft, _token?: string | null) {
+      void _token;
       const entry = Object.freeze({ ...draft, id: nextId++ });
       publish([...entries, entry]);
       return entry;
     },
-    update(id: number, draft: LeaderboardDraft) {
+    update(id: number, draft: LeaderboardDraft, _token?: string | null) {
+      void _token;
       requireEntry(id);
       const entry = Object.freeze({ ...draft, id });
       publish(entries.map((item) => item.id === id ? entry : item));
       return entry;
     },
-    delete(id: number) {
+    delete(id: number, _token?: string | null) {
+      void _token;
       requireEntry(id);
       publish(entries.filter((entry) => entry.id !== id));
     },
@@ -57,3 +60,6 @@ export function createLeaderboardRepository(seed: readonly LeaderboardEntry[] = 
 export type LeaderboardRepository = ReturnType<typeof createLeaderboardRepository>;
 import { createApiRepository } from "./apiRepository.ts";
 export const leaderboardRepository = createApiRepository<LeaderboardEntry>("/scores");
+
+import { request } from "./http.ts";
+export const fetchMyScores = (token: string) => request<LeaderboardEntry[]>("/scores/mine", "GET", undefined, token);

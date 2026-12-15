@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { validate, empty, idParams } from "../middleware/validate.js";
 import { scoreSchema } from "../validations/scoreSchema.js";
-import { listScores, createScore, updateScore, deleteScore } from "../controllers/scoreController.js";
+import { listScores, createScore, updateScore, deleteScore, myScores } from "../controllers/scoreController.js";
+import { requireUser } from "../middleware/auth.js";
 export const scoreRoutes = Router();
 scoreRoutes.get("/", validate(), listScores);
-scoreRoutes.post("/", validate(scoreSchema), createScore);
-scoreRoutes.put("/:id", validate(scoreSchema, idParams), updateScore);
-scoreRoutes.delete("/:id", validate(empty, idParams), deleteScore);
+scoreRoutes.get("/mine", requireUser, validate(), myScores);
+scoreRoutes.post("/", requireUser, validate(scoreSchema), createScore);
+scoreRoutes.put("/:id", requireUser, validate(scoreSchema, idParams), updateScore);
+scoreRoutes.delete("/:id", requireUser, validate(empty, idParams), deleteScore);

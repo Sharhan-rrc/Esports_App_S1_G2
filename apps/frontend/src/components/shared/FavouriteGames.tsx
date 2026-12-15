@@ -1,3 +1,4 @@
+import { SignInButton, useAuth } from "@clerk/react";
 import { useState } from "react";
 import { useFavourites } from "../../hooks/useFavourites.ts";
 import "./Sprint3.css";
@@ -6,10 +7,12 @@ import "./Sprint3.css";
  * rules to a service and storage to a repository; App no longer passes favourites.
  */
 export default function FavouriteGames({ allowAdd = false }: { allowAdd?: boolean }) {
+  const { isSignedIn } = useAuth();
   const { games, favourites, add, remove, error, notice } = useFavourites();
   const [selectedId, setSelectedId] = useState("");
   const selected = games.some((game) => String(game.id) === selectedId)
     ? selectedId : String(games[0]?.id ?? "");
+  if (!isSignedIn) return <section className="sprint3-panel"><h2>Favourite Games</h2><p>Sign in to save your favourites.</p><SignInButton mode="modal"><button type="button">Sign in</button></SignInButton></section>;
   return (
     <section className="sprint3-panel">
       <h2>Favourite Games</h2>
