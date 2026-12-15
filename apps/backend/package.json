@@ -10,7 +10,8 @@
     "db:migrate": "tsx prisma/prepare.ts && prisma migrate dev",
     "test": "node tests/run-tests.mjs",
     "db:studio": "prisma studio",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "users:list": "tsx src/scripts/listUsers.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.109",

@@ -1,4 +1,12 @@
-# Esports App — Sprint 4
+# Esports App - Sprint 5
+
+## Local user logs
+
+Run `npm run dev` normally. The local backend automatically saves all Clerk accounts, including test accounts, to `logs/esports-users.log` on startup and every 30 seconds. A protected account request also schedules a refresh. `logs/user-events.log` records accounts first seen by the logger, email changes and database links. These are account observations, not a complete audit of every login attempt. Both files are ignored by Git and exclude passwords, secret keys and session tokens.
+
+Use `npm run users:list` to refresh and print the same report manually. Logs show the database selected in `apps/backend/.env`: local PostgreSQL and hosted Neon are separate stores. The backend must be running locally for automatic files to update; Vercel cannot write files onto your laptop. A Clerk account can appear before it has an application User row. Optional backend settings are `USER_REPORT_LOGGING=false` to disable automatic reports and `USER_REPORT_INTERVAL_MS` to change the interval (minimum 10000 milliseconds).
+
+For Clerk development testing, use emails such as `demo+clerk_test@example.com` and enter `424242` when asked for an email verification code, with Clerk Test mode enabled. A password prompt still requires the account's password. See [Clerk test emails](https://clerk.com/docs/guides/development/testing/test-emails-and-phones).
 
 Node 22+, Prisma 6, Express, React and PostgreSQL. The Leaderboard theme and frontend architecture are unchanged.
 
