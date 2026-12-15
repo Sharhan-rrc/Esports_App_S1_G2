@@ -16,11 +16,13 @@ interface Props {
  */
 export default function LeaderboardTables({ onEdit, onDeleted }: Props) {
   const {
-    entries, games, gameLeaderboards, search, setSearch,
+    ownIds, isSignedIn, entries, games, gameLeaderboards, search, setSearch,
     selectedGame, setSelectedGame, deleteScore, error, clearError, loading, saving, loaded, retry,
   } = useLeaderboard();
+  const [mineOnly, setMineOnly] = useState(false);
+  const visibleBoards = gameLeaderboards.map(game => ({ ...game, players: mineOnly && isSignedIn ? game.players.filter(player => ownIds.includes(player.id)) : game.players }));
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
-  const resultCount = gameLeaderboards.reduce((count, game) => count + game.players.length, 0);
+  const resultCount = visibleBoards.reduce((count, game) => count + game.players.length, 0);
 
   async function remove(id: number) {
     if (await deleteScore(id)) {
@@ -48,12 +50,13 @@ export default function LeaderboardTables({ onEdit, onDeleted }: Props) {
           disabled={!search && !selectedGame}
           onClick={() => { setSearch(""); setSelectedGame(""); }}>Clear filters</button>
       </fieldset>
+      {isSignedIn && <label><input type="checkbox" checked={mineOnly} onChange={event => setMineOnly(event.target.checked)} /> Show only my scores</label>}
       <p className="leaderboard__results" role="status">
         Showing {resultCount} of {entries.length} scores. Equal scores share a rank (1, 1, 3).
       </p>
       {error && <p className="leaderboard__error" role="alert">{error}</p>}
       <div className="leaderboard__games">
-        {gameLeaderboards.map((game) => (
+        {visibleBoards.map((game) => (
           <article className="leaderboard__game" key={game.name}>
             <div className="leaderboard__title-row">
               <span className="leaderboard__logo" aria-hidden="true"><GameIcon game={game.name} /></span>
@@ -61,7 +64,7 @@ export default function LeaderboardTables({ onEdit, onDeleted }: Props) {
             </div>
             {game.players.length === 0 ? (
               <p className="leaderboard__empty">
-                {search.trim() ? "No players match your search in this game." : "No scores yet. Add the first player above."}
+                {search.trim() ? "No players match your search in this game." : mineOnly && isSignedIn ? "You have not added a score for this game yet." : "No scores yet for this game."}
               </p>
             ) : (
               <div className="leaderboard__table-wrap">
@@ -74,7 +77,7 @@ export default function LeaderboardTables({ onEdit, onDeleted }: Props) {
                       <td>{player.name}</td>
                       <td>{player.score.toLocaleString()}</td>
                       <td>
-                        <fieldset className="leaderboard__row-actions" disabled={loading || saving}>
+                        {isSignedIn && ownIds.includes(player.id) ? <fieldset className="leaderboard__row-actions" disabled={loading || saving}>
                           {confirmingId === player.id ? (
                             <>
                               <span>Delete {player.name}?</span>
@@ -90,7 +93,7 @@ export default function LeaderboardTables({ onEdit, onDeleted }: Props) {
                                 aria-label={"Delete " + player.name + " in " + game.name}>Delete</button>
                             </>
                           )}
-                        </fieldset>
+                        </fieldset> : <span>View only</span>}
                       </td>
                     </tr>
                   ))}</tbody>

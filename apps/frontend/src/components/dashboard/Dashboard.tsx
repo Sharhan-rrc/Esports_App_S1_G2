@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import "./Dashboard.css";
 import { Crosshair, Gamepad2, Rocket, Swords, Target } from "lucide-react";
 import { useGames } from "../../hooks/useGames.ts";
@@ -31,6 +32,8 @@ function GameIcon({ name }: { name: string }) {
 
 /** Keeps presentation in the page while stream consumers share one resource. */
 export default function Dashboard({ interestedGames = [] }: DashboardProps = {}) {
+  const { sessionClaims } = useAuth();
+  const isAdmin = (sessionClaims?.metadata as {role?: string} | undefined)?.role === "admin";
   const games = useGames();
   const featuredGames = interestedGames.length
     ? games.filter((game) => interestedGames.includes(game.name))
@@ -68,10 +71,10 @@ export default function Dashboard({ interestedGames = [] }: DashboardProps = {})
       </section>
 
       <FavouriteGames allowAdd />
-      <details className="sprint3-panel">
+      {isAdmin && <details className="sprint3-panel">
         <summary>Manage demo streams</summary>
         <StreamManager />
-      </details>
+      </details>}
     </section>
   );
 }

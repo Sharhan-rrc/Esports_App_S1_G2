@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { leaderboardService } from "../services/leaderboardService.ts";
 import type { LeaderboardInput } from "../types/leaderboard.ts";
@@ -20,6 +21,8 @@ import type { LeaderboardInput } from "../types/leaderboard.ts";
  * service; storage, IDs and subscriptions live in the repository.
  */
 export function useLeaderboard() {
+  const { getToken, userId, isSignedIn } = useAuth();
+  const [ownership, setOwnership] = useState<{ userId: string; ids: number[] }>({ userId: "", ids: [] });
   const entries = useSyncExternalStore(
     leaderboardService.subscribe,
     leaderboardService.getSnapshot,
@@ -30,6 +33,18 @@ export function useLeaderboard() {
   const [selectedGame, setSelectedGame] = useState("");
   const [error, setError] = useState("");
   useEffect(() => { void leaderboardService.load().catch(cause => setError(cause.message)); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    if (userId && isSignedIn) {
+      void getToken().then(token => {
+        if (!token) throw new Error("Your session expired. Sign in again.");
+        return leaderboardService.getMyScores(token);
+      }).then(rows => { if (!cancelled) setOwnership({ userId, ids: rows.map(row => row.id) }); })
+        .catch(cause => { if (!cancelled) setError(cause.message); });
+    }
+    return () => { cancelled = true; };
+  }, [userId, isSignedIn, getToken, entries]);
+  const ownIds = isSignedIn && ownership.userId === userId ? ownership.ids : [];
   const gameLeaderboards = useMemo(
     () => leaderboardService.getLeaderboards(entries, selectedGame, search),
     [entries, selectedGame, search],
@@ -46,8 +61,15 @@ export function useLeaderboard() {
     }
   }
 
+  async function requireToken() {
+    const token = isSignedIn ? await getToken() : null;
+    if (!token) throw new Error("Sign in to manage your scores.");
+    return token;
+  }
   return {
     entries,
+    ownIds,
+    isSignedIn,
     games: leaderboardService.getGames(),
     gameLeaderboards,
     search,
@@ -60,8 +82,8 @@ export function useLeaderboard() {
     loaded: state.loaded,
     retry: () => { void leaderboardService.load(true).catch(cause => setError(cause.message)); },
     clearError: () => setError(""),
-    addScore: (input: LeaderboardInput) => tryAction(() => leaderboardService.addScore(input)),
-    updateScore: (id: number, input: LeaderboardInput) => tryAction(() => leaderboardService.updateScore(id, input)),
-    deleteScore: (id: number) => tryAction(() => leaderboardService.deleteScore(id)),
+    addScore: (input: LeaderboardInput) => tryAction(async () => leaderboardService.addScore(input, await requireToken())),
+    updateScore: (id: number, input: LeaderboardInput) => tryAction(async () => leaderboardService.updateScore(id, input, await requireToken())),
+    deleteScore: (id: number) => tryAction(async () => leaderboardService.deleteScore(id, await requireToken())),
   };
 }

@@ -1,0 +1,4 @@
+CREATE TABLE "UserGame" ("id" SERIAL NOT NULL, "userId" INTEGER NOT NULL, "gameId" INTEGER NOT NULL, CONSTRAINT "UserGame_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "UserGame_userId_gameId_key" ON "UserGame"("userId", "gameId");
+ALTER TABLE "UserGame" ADD CONSTRAINT "UserGame_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "UserGame" ADD CONSTRAINT "UserGame_gameId_fkey" FOREIGN KEY ("gameId") REFERENCES "Game"("id") ON DELETE NO ACTION ON UPDATE CASCADE;

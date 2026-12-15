@@ -1,3 +1,4 @@
+import { SignInButton, useAuth } from "@clerk/react";
 import { useState } from "react";
 import LeaderboardScoreForm from "./LeaderboardScoreForm";
 import LeaderboardTables from "./LeaderboardTables";
@@ -10,6 +11,7 @@ import "./Leaderboard.css";
  * the shared resource through hook -> service -> repository, rather than prop-drilled data.
  */
 export default function Leaderboard() {
+  const { isSignedIn, userId } = useAuth();
   const [editingEntry, setEditingEntry] = useState<LeaderboardEntry | null>(null);
   const [notice, setNotice] = useState("");
 
@@ -27,12 +29,12 @@ export default function Leaderboard() {
         </p>
       </header>
       <p className="leaderboard__notice" role="status" aria-live="polite">{notice}</p>
-      <LeaderboardScoreForm
-        key={editingEntry?.id ?? "new-score"}
+      {isSignedIn ? <LeaderboardScoreForm
+        key={userId + String(editingEntry?.id ?? "new-score")}
         editingEntry={editingEntry}
         onCancel={() => setEditingEntry(null)}
         onSaved={(message) => { setEditingEntry(null); setNotice(message); }}
-      />
+      /> : <div className="leaderboard__add-score"><p>Browse rankings as a guest. Sign in to add and manage your own scores.</p><SignInButton mode="modal"><button type="button">Sign in to add scores</button></SignInButton></div>}
       <LeaderboardTables
         onEdit={startEditing}
         onDeleted={(id) => {
