@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { clerkMiddleware } from "@clerk/express";
 import { errors } from "./middleware/errors.js";
 import { scoreRoutes } from "./routes/scoreRoutes.js";
 import { gameRoutes } from "./routes/gameRoutes.js";
@@ -16,6 +17,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(cors({ origin: origins, methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }));
+app.use(clerkMiddleware({ authorizedParties: origins }));
 app.use(express.json({ limit: "32kb" }));
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/v1/games", gameRoutes);

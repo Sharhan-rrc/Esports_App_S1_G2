@@ -25,6 +25,9 @@ model Score {
   gameId Int
   playerId Int
   score Float
+  ownerId Int?
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  @@index([ownerId])
   game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
   player Player @relation(fields: [playerId], references: [id], onDelete: NoAction)
   @@unique([gameId, playerId])
@@ -46,4 +49,10 @@ model PersonalStat {
   rank String
   game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
   @@unique([profileKey, gameId])
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  clerkId String @unique
+  scores Score[]
 }

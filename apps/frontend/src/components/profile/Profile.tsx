@@ -1,3 +1,4 @@
+import { useUser } from "@clerk/react";
 import React, { useState } from "react";
 import "./Profile.css";
 import { Crosshair, Gamepad2, Rocket, Swords, Target } from "lucide-react";
@@ -61,6 +62,7 @@ function GameCard({ game, onRemove, onEdit }: GameCardProps) {
 }
 
 function Profile() {
+  const { user } = useUser();
   const { games, error, message, loading, saving, loaded, retry, add, update, remove } = useProfileStats();
   const catalogue=useGames();
   const [editingId, setEditingId] = useState<number | undefined>();
@@ -85,10 +87,10 @@ function Profile() {
     <section className="profile">
       <header className="profile__header">
         <h1 className="profile__title">Player Profile</h1>
-        <p className="profile__username">Username: Rudra</p>
+        <p className="profile__username">Player: {user?.username || user?.firstName || "Your profile"}</p>
       </header>
 
-      <p className="profile__notice">Demo profile for Rudra Patel. Personal stats are saved in the database for this demo profile.</p>
+      <p className="profile__notice">Your personal stats are saved privately to your signed-in account.</p>
       <p role="status" className="profile__feedback">{message}</p>
       {loading && <p role="status">Loading saved stats…</p>}
       {error && <button type="button" onClick={retry}>Retry loading stats</button>}
