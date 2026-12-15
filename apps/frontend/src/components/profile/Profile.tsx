@@ -1,5 +1,5 @@
-import { useUser } from "@clerk/react";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
+import { SignInButton, UserButton, useSession, useUser } from "@clerk/react";
 import "./Profile.css";
 import { Crosshair, Gamepad2, Rocket, Swords, Target } from "lucide-react";
 
@@ -8,8 +8,7 @@ import { useProfileStats } from "../../hooks/useProfileStats";
 import type { GameStat } from "../../types/profile";
 import FavouriteGames from "../shared/FavouriteGames";
 
-function ProfileSummary() {
-  const { summary } = useProfileStats();
+function ProfileSummary({ summary }: Pick<ReturnType<typeof useProfileStats>, "summary">) {
   return <dl className="profile__totals" aria-label="Overall performance">
     <div><dt>Games played</dt><dd>{summary.gamesPlayed}</dd></div>
     <div><dt>Total hours</dt><dd>{Number(summary.totalHours.toFixed(2))}</dd></div>
@@ -62,8 +61,31 @@ function GameCard({ game, onRemove, onEdit }: GameCardProps) {
 }
 
 function Profile() {
+  if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
+    return <section className="profile"><h1>Player Profile</h1><p>Profile sign-in is unavailable.</p></section>;
+  }
+  return <ProfileSession />;
+}
+
+function ProfileSession() {
+  const { isLoaded, session } = useSession();
+  if (!isLoaded) return <p role="status">Loading your session.</p>;
+  if (!session) {
+    return (
+      <section className="profile">
+        <h1 className="profile__title">Player Profile</h1>
+        <p>Sign in to view and manage your personal game stats.</p>
+        <SignInButton mode="modal"><button className="profile__form-button">Sign in</button></SignInButton>
+      </section>
+    );
+  }
+  return <SignedInProfile key={session.id} session={session} />;
+}
+
+function SignedInProfile({ session }: { session: NonNullable<ReturnType<typeof useSession>["session"]> }) {
+  const getToken = useCallback(() => session.getToken(), [session]);
   const { user } = useUser();
-  const { games, error, message, loading, saving, loaded, retry, add, update, remove } = useProfileStats();
+  const { games, summary, error, message, loading, saving, loaded, retry, add, update, remove } = useProfileStats(getToken);
   const catalogue=useGames();
   const [editingId, setEditingId] = useState<number | undefined>();
   const [form, setForm] = useState({
@@ -87,17 +109,17 @@ function Profile() {
     <section className="profile">
       <header className="profile__header">
         <h1 className="profile__title">Player Profile</h1>
-        <p className="profile__username">Player: {user?.username || user?.firstName || "Your profile"}</p>
+        <p className="profile__username">{user?.fullName || user?.username || "My profile"}</p>
+        <UserButton />
       </header>
 
-      <p className="profile__notice">Your personal stats are saved privately to your signed-in account.</p>
       <p role="status" className="profile__feedback">{message}</p>
       {loading && <p role="status">Loading saved stats…</p>}
       {error && <button type="button" onClick={retry}>Retry loading stats</button>}
-      <ProfileSummary />
+      <ProfileSummary summary={summary} />
       <section className="profile__summary">
         <h2 className="profile__subtitle">Game Performance Summary</h2>
-        {games.length === 0 && <p>No game stats yet. Add your first game below.</p>}
+        {loaded && games.length === 0 && <p>No game stats yet. Add your first game below.</p>}
         <fieldset disabled={loading||saving||!loaded} style={{border:0,padding:0,margin:0}}><ul className="profile__games-list">
           {games.map((game) => (
             <GameCard key={game.id} game={game} onRemove={async (id) => { if (await remove(id) && editingId === id) resetForm(); }} onEdit={handleEdit} />

@@ -82,3 +82,5 @@ Use a direct database connection for migrations and a pooled URL for runtime.
 The dedicated hosted demo database is the esports-sprint4 Neon free-plan project.
 The native local database and Docker volume remain separate from it. Deleting a
 Git branch does not remove its components or merge newer code into main.
+
+Profile now creates its repository/service for the current Clerk session and returns private, no-store API responses. Profile ownership uses the shared application User FK; the verified Clerk identity is never accepted from request bodies.

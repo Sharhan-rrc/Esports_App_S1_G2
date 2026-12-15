@@ -35,5 +35,5 @@ function run(args) {
 }
 run([require.resolve("prisma/build/index.js"), "migrate", "deploy"]);
 run(["--import", "tsx", "prisma/seed.ts"]);
-run(["--import", "tsx", "--test", "tests/scores.test.ts", "tests/streams.test.ts", "tests/personal-stats.test.ts", "tests/auth.test.ts", "tests/personalisation.test.ts"]);
+run(["--import", "tsx", "--test", "tests/scores.test.ts", "tests/streams.test.ts", "tests/personal-stats.test.ts", "tests/auth.test.ts", "tests/personalisation.test.ts", "tests/personalStats.test.ts"]);
 
