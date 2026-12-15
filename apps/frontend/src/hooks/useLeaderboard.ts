@@ -62,6 +62,6 @@ export function useLeaderboard() {
     clearError: () => setError(""),
     addScore: (input: LeaderboardInput) => tryAction(() => leaderboardService.addScore(input)),
     updateScore: (id: number, input: LeaderboardInput) => tryAction(() => leaderboardService.updateScore(id, input)),
-    deleteScore: (id: number) => tryAction(() => { leaderboardService.deleteScore(id); }),
+    deleteScore: (id: number) => tryAction(() => leaderboardService.deleteScore(id)),
   };
 }

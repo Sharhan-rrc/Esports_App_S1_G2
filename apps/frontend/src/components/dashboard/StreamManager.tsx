@@ -3,8 +3,11 @@ import { useStreams } from "../../hooks/useStreams.ts";
 import { streamPlatforms } from "../../types/stream.ts";
 import type { Stream, StreamInput } from "../../types/stream.ts";
 import "../shared/Sprint3.css";
+/** Second useStreams consumer. Owns draft/edit/confirmation UI, while all stream
+* CRUD travels through the hook, service and repository. Also reused by Admin.
+*/
 export default function StreamManager() {
-  const { streams, games, add, update, remove, error, loadError, notice, clear, loading, saving, loaded, retry } = useStreams();
+  const { streams, games, add, update, remove, error, notice, clear, loading, saving, loaded, loadError, retry } = useStreams();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [form, setForm] = useState<StreamInput>({ title: "", gameId: "", platform: "YouTube" });
@@ -40,7 +43,7 @@ export default function StreamManager() {
             {streamPlatforms.map((platform) => <option key={platform}>{platform}</option>)}
           </select>
         </label>
-        <button type="submit" disabled={!games.length || loading || saving || !loaded}>{editingId === null ? "Add stream" : "Save stream"}</button>
+        <button type="submit" disabled={!games.length||loading||saving||!loaded}>{editingId === null ? "Add stream" : "Save stream"}</button>
         {editingId !== null && <button type="button" onClick={() => { reset(); clear(); }}>Cancel stream edit</button>}
       </form>
       {loading && <p role="status">Loading streams…</p>}
@@ -51,12 +54,12 @@ export default function StreamManager() {
         {streams.map((stream) => (
           <li key={stream.id}>
             <strong>{stream.title}</strong>
-            <p>{games.find((game) => game.id === stream.gameId)?.name} Â· {stream.platform}</p>
+            <p>{games.find((game) => game.id === stream.gameId)?.name} · {stream.platform}</p>
             <div className="sprint3-actions">
               {confirmingId === stream.id ? (
                 <>
                   <span>Delete this stream?</span>
-                  <button type="button" disabled={saving || loading} onClick={async () => {
+                  <button type="button" disabled={saving||loading} onClick={async () => {
                     if (await remove(stream.id)) {
                       setConfirmingId(null);
                       if (editingId === stream.id) reset();
@@ -66,7 +69,7 @@ export default function StreamManager() {
                 </>
               ) : (
                 <>
-                  <button type="button" disabled={saving || loading} onClick={() => edit(stream)} aria-label={"Edit stream " + stream.title}>Edit</button>
+                  <button type="button" disabled={saving||loading} onClick={() => edit(stream)} aria-label={"Edit stream " + stream.title}>Edit</button>
                   <button type="button" onClick={() => { clear(); setConfirmingId(stream.id); }}
                     aria-label={"Delete stream " + stream.title}>Delete</button>
                 </>

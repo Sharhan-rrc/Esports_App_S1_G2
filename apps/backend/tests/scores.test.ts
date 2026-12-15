@@ -36,6 +36,7 @@ test("persistent score CRUD, validation, conflicts and CORS", async () => {
     server = app.listen(0, "127.0.0.1"); base = await address();
     const rows = await (await call("/scores")).json();
     assert.equal(rows.find((row: {id:number}) => row.id === scoreId).score, 777);
+    assert.equal((await call("/scores", "GET", undefined, { Origin: base })).status, 200);
     const allowed = await call("/scores", "GET", undefined, { Origin: "http://localhost:5173" });
     assert.equal(allowed.headers.get("access-control-allow-origin"), "http://localhost:5173");
     assert.equal((await call("/scores", "GET", undefined, { Origin: "https://untrusted.example" })).status, 403);

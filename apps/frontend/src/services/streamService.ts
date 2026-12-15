@@ -12,7 +12,7 @@ export function createStreamService(repository: ReturnType<typeof createMemoryRe
   if(repository.getAll().some(row=>row.id!==editingId&&row.gameId===gameId&&row.platform===platform&&row.title.toLowerCase()===title.toLowerCase()))throw new Error("This stream already exists for that game and platform.");
   return {title,gameId,platform};
  }
- const idle={loading:false,saving:false,loaded:true,error:"",loadError:""};
+ const idle={loading:false,saving:false,loaded:true,error:""};
  return {
   subscribe:repository.subscribe,getSnapshot:repository.getAll,
   getState:()=>"getState" in repository?repository.getState():idle,

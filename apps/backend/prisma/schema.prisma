@@ -2,7 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url = env("DATABASE_URL")
 }
 model Game {
@@ -12,6 +12,7 @@ model Game {
   topPlayer String
   scores Score[]
   streams Stream[]
+  personalStats PersonalStat[]
 }
 model Player {
   id Int @id @default(autoincrement())
@@ -24,8 +25,8 @@ model Score {
   gameId Int
   playerId Int
   score Float
-  game Game @relation(fields: [gameId], references: [id], onDelete: Restrict)
-  player Player @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
+  player Player @relation(fields: [playerId], references: [id], onDelete: NoAction)
   @@unique([gameId, playerId])
 }
 
@@ -34,6 +35,15 @@ model Stream {
   gameId Int
   title String
   platform String
-  game Game @relation(fields: [gameId], references: [id], onDelete: Restrict)
-  @@unique([gameId, title, platform])
+  game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
+}
+model PersonalStat {
+  id Int @id @default(autoincrement())
+  gameId Int
+  profileKey String
+  hoursPlayed Float
+  highestScore Float
+  rank String
+  game Game @relation(fields: [gameId], references: [id], onDelete: NoAction)
+  @@unique([profileKey, gameId])
 }
