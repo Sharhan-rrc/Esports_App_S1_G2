@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { z } from "zod";
+import { requireUser } from "../middleware/auth.js";
+import { validate, empty, idParams } from "../middleware/validate.js";
+import { listFavourites, addFavourite, removeFavourite } from "../controllers/favouriteController.js";
+export const favouriteRoutes=Router();
+favouriteRoutes.use(requireUser);
+favouriteRoutes.get("/",validate(),listFavourites);
+favouriteRoutes.post("/",validate(z.object({gameId:z.number().int().positive().max(2147483647)}).strict()),addFavourite);
+favouriteRoutes.delete("/:id",validate(empty,idParams),removeFavourite);

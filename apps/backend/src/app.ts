@@ -7,6 +7,7 @@ import { scoreRoutes } from "./routes/scoreRoutes.js";
 import { gameRoutes } from "./routes/gameRoutes.js";
 import { streamRoutes } from "./routes/streamRoutes.js";
 import { personalStatRoutes } from "./routes/personalStatRoutes.js";
+import { favouriteRoutes } from "./routes/favouriteRoutes.js";
 const app = express();
 const origins = (process.env.FRONTEND_URL || "http://localhost:5173").split(",").map(value => value.trim());
 app.use((req, res, next) => {
@@ -20,6 +21,7 @@ app.use(cors({ origin: origins, methods: ["GET", "POST", "PUT", "DELETE", "OPTIO
 app.use(clerkMiddleware({ authorizedParties: origins }));
 app.use(express.json({ limit: "32kb" }));
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
+app.use("/api/v1/favourites", favouriteRoutes);
 app.use("/api/v1/games", gameRoutes);
 app.use("/api/v1/scores", scoreRoutes);
 app.use("/api/v1/streams", streamRoutes);
