@@ -1,6 +1,6 @@
 import { request } from "./http.ts";
 /** A subscribed cache of server-confirmed records. Requests run in order. */
-export function createApiRepository<T extends { readonly id: number }>(path: string) {
+export function createApiRepository<T extends { readonly id: number }>(path: string, send = request) {
   let records: readonly T[] = Object.freeze([]);
   let state = { loading: false, saving: false, loaded: false, error: "" };
   const listeners = new Set<() => void>();
@@ -26,20 +26,20 @@ export function createApiRepository<T extends { readonly id: number }>(path: str
       if (!force && state.loaded) return Promise.resolve();
       if (initialLoad) return initialLoad;
       initialLoad = run(false, async () => {
-        const rows = await request<T[]>(path);
+        const rows = await send<T[]>(path);
         if (!Array.isArray(rows)) throw new Error("The API returned an invalid list.");
         state = { ...state, loaded: true }; publish(rows);
       }).finally(() => { initialLoad = undefined; });
       return initialLoad;
     },
     create(draft: Omit<T, "id">) {
-      return run(true, async () => { const row = await request<T>(path, "POST", draft); publish([...records, row]); return row; });
+      return run(true, async () => { const row = await send<T>(path, "POST", draft); publish([...records, row]); return row; });
     },
     update(id: number, draft: Omit<T, "id">) {
-      return run(true, async () => { const row = await request<T>(path + "/" + id, "PUT", draft); publish(records.map(old => old.id === id ? row : old)); return row; });
+      return run(true, async () => { const row = await send<T>(path + "/" + id, "PUT", draft); publish(records.map(old => old.id === id ? row : old)); return row; });
     },
     delete(id: number) {
-      return run(true, async () => { await request(path + "/" + id, "DELETE"); publish(records.filter(row => row.id !== id)); });
+      return run(true, async () => { await send(path + "/" + id, "DELETE"); publish(records.filter(row => row.id !== id)); });
     },
   };
   return repository;

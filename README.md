@@ -49,6 +49,18 @@ npm test
 ```
 Run database setup and keep PostgreSQL running before testing. API tests create unique records and clean them up; they check CRUD, validation, conflicts and persistence using another connection and an API restart. Manually add/edit a score, refresh, then delete and refresh again.
 
-Dashboard streams and Profile personal stats now use the same PostgreSQL database as Leaderboard. Admin manages the shared catalogue and streams; foreign keys prevent deleting referenced games. Profile uses a fixed demo-rudra profile key, not authentication. Its personal highest score is independent of a competitive Leaderboard score. Favourites remain session data. Demo login is not authentication.
+Dashboard streams and Profile personal stats now use the same PostgreSQL database as Leaderboard. Admin manages the shared catalogue and streams; foreign keys prevent deleting referenced games. Profile uses the signed-in Clerk account to identify its records. Its personal highest score is independent of a competitive Leaderboard score. Favourites remain session data.
 
 Reference: instructor's [front-and-backend branch](https://github.com/ScottWachal/Monster-React-Prisma/tree/front-and-backend), which uses PostgreSQL and Docker Compose. This project retains Prisma 6 rather than requiring a Prisma 7 upgrade.
+
+### Clerk sign-in for Profile
+
+Set `VITE_CLERK_PUBLISHABLE_KEY` in `apps/frontend/.env` and set
+`CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in `apps/backend/.env`.
+Use the matching keys from the same Clerk instance. Set `FRONTEND_URL`
+to the allowed frontend origin, or a comma-separated list of origins.
+Restart both apps after changing their environment files.
+
+Guests can open the Profile tab and will see a sign-in prompt. Each signed-in
+account has its own stats. The existing demo rows stay in PostgreSQL under
+their original demo key. Newly signed-in users start with an empty profile.
